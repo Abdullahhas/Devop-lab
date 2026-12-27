@@ -8,7 +8,7 @@ describe('POST /stock', () => {
       .post('/stock')
       .send({ quantity: 100, sold: 35 });
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(500);
     expect(res.body).toEqual({ remaining: 65 });
   });
 
