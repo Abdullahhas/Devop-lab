@@ -1,0 +1,49 @@
+---
+- name: Install and Configure Prometheus and Node Exporter
+  hosts: monitoring
+  become: yes
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Prometheus and Node Exporter
+      apt:
+        name:
+          - prometheus
+          - prometheus-node-exporter
+        state: present
+
+    - name: Copy Prometheus alert rules
+      copy:
+        src: alert.rules.yml
+        dest: /etc/prometheus/alert.rules.yml
+        owner: prometheus
+        group: prometheus
+        mode: '0644'
+      notify: Restart Prometheus
+
+    - name: Copy Prometheus configuration
+      copy:
+        src: prometheus.yml
+        dest: /etc/prometheus/prometheus.yml
+        owner: prometheus
+        group: prometheus
+        mode: '0644'
+      notify: Restart Prometheus
+
+    - name: Ensure Prometheus and Node Exporter are started and enabled
+      systemd:
+        name: "{{ item }}"
+        state: started
+        enabled: yes
+      loop:
+        - prometheus
+        - prometheus-node-exporter
+
+  handlers:
+    - name: Restart Prometheus
+      systemd:
+        name: prometheus
+        state: restarted

@@ -1,6 +1,10 @@
 const express = require('express');
 const app = express();
 
+const client = require('prom-client');
+const register = new client.Registry();
+client.collectDefaultMetrics({ register });
+
 app.use(express.json());
 
 // (a) Health endpoint
@@ -33,6 +37,11 @@ app.post('/stock', (req, res) => {
 
   const remaining = quantity - sold;
   return res.status(200).json({ remaining });
+});
+
+app.get('/metrics', async (req, res) => {
+  res.setHeader('Content-Type', register.contentType);
+  res.send(await register.metrics());
 });
 
 module.exports = app;
